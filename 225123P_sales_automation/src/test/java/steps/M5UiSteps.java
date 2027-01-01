@@ -25,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
@@ -132,13 +133,11 @@ public class M5UiSteps {
 
         new Select(visible("sale-customer-type")).selectByVisibleText("Admin");
         applyFilters();
-        assertFalse(rows().isEmpty());
-        assertTrue(rows().stream().allMatch(row -> row.getText().contains("Admin")));
+        waitForCustomers(names -> names.stream().allMatch("Admin"::equals));
 
         new Select(visible("sale-customer-type")).selectByVisibleText("Client");
         applyFilters();
-        assertTrue(rows().stream().anyMatch(row -> row.getText().contains(client.username())));
-        assertTrue(rows().stream().noneMatch(row -> row.getText().contains("Admin")));
+        waitForCustomers(names -> names.contains(client.username()) && !names.contains("Admin"));
     }
 
     private void soldDateRange() {
@@ -343,6 +342,15 @@ public class M5UiSteps {
                 return null; // retry until the table stops re-rendering
             }
         }));
+    }
+
+    /** Waits until the Customer column matches; stale rows are retried because filtering re-renders the table. */
+    private void waitForCustomers(Predicate<List<String>> expected) {
+        waitFor().until(d -> {
+            List<String> names = d.findElements(By.cssSelector("[data-testid='sales-table'] tbody .sale-customer"))
+                    .stream().map(WebElement::getText).toList();
+            return !names.isEmpty() && expected.test(names);
+        });
     }
 
     private List<String> totalPrices() {
