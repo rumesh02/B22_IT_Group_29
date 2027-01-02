@@ -130,7 +130,7 @@ public class M1UiSteps {
         double revenue = sales.stream()
                 .mapToDouble(row -> ((Number) row.get("totalPrice")).doubleValue()).sum();
         assertEquals(sales.size(), number("dashboard-total-sales"));
-        assertEquals(revenue, Double.parseDouble(value("dashboard-total-revenue")), 0.01);
+        assertEquals(revenue, decimal("dashboard-total-revenue"), 0.01);
     }
 
     private void clientCounts() {
@@ -150,7 +150,7 @@ public class M1UiSteps {
         Data.Plant plant = Data.plant(adminToken(), Data.unique("M1Sale"), 10, 5);
         open("/admin/dashboard");
         long salesBefore = number("dashboard-total-sales");
-        double revenueBefore = Double.parseDouble(value("dashboard-total-revenue"));
+        double revenueBefore = decimal("dashboard-total-revenue");
         long lowBefore = number("dashboard-low-stock");
 
         Response sale = given().baseUri(Data.BASE).header("Authorization", "Bearer " + adminToken())
@@ -160,7 +160,7 @@ public class M1UiSteps {
 
         open("/admin/dashboard");
         assertEquals(salesBefore + 1, number("dashboard-total-sales"));
-        assertEquals(revenueBefore + 20.0, Double.parseDouble(value("dashboard-total-revenue")), 0.01);
+        assertEquals(revenueBefore + 20.0, decimal("dashboard-total-revenue"), 0.01);
         assertEquals(lowBefore + 1, number("dashboard-low-stock"));
     }
 
@@ -314,6 +314,10 @@ public class M1UiSteps {
 
     private long number(String testId) {
         return Long.parseLong(value(testId).replace(",", "").trim());
+    }
+
+    private double decimal(String testId) {
+        return Double.parseDouble(value(testId).replace(",", "").trim());
     }
 
     private String value(String testId) {
