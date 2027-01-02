@@ -14,6 +14,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -304,10 +305,13 @@ public class M5UiSteps {
         type("sell-quantity", quantity);
     }
 
+    /** Searches the sales list and waits for the results to replace the rows that were there before. */
     private void search(String text) {
         open("/admin/sales");
         type("sale-search", text);
+        WebElement oldRow = visibleElement(By.cssSelector("[data-testid='sales-table'] tbody tr"));
         click("sale-search-button");
+        waitFor().until(ExpectedConditions.stalenessOf(oldRow));
         waitFor().until(d -> !rows().isEmpty()
                 || !d.findElements(testId("sales-empty")).isEmpty());
     }
