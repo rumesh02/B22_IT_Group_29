@@ -1,6 +1,7 @@
 // CI pipeline for the Group 29 QA automation suites.
 // Needs on the Jenkins machine: JDK 21+, Maven, Google Chrome, and the QA Training App running.
-// Needs in Jenkins: the "Pipeline", "Git", "JUnit" and "Cucumber reports" plugins.
+// Needs in Jenkins: the "Pipeline", "Git", "JUnit", "Cucumber reports" and "Allure" plugins,
+// plus one Allure installation under Manage Jenkins > Tools.
 
 def runModule(String dir) {
     // A broken module is marked as failed, but the remaining modules still run.
@@ -73,12 +74,17 @@ pipeline {
         stage('M6 Client (225126D)') {
             steps { script { runModule('225126D_client_automation/225126D_client_automation') } }
         }
-        stage('Publish report') {
+        stage('Publish Cucumber report') {
             steps {
                 cucumber fileIncludePattern: '**/target/cucumber.json',
                          reportTitle: 'Group 29 Test Report',
                          buildStatus: 'UNSTABLE'
                 archiveArtifacts artifacts: '**/target/cucumber-report.html', allowEmptyArchive: true
+            }
+        }
+        stage('Publish Allure report') {
+            steps {
+                allure includeProperties: false, results: [[path: '**/target/allure-results']]
             }
         }
     }
