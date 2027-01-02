@@ -257,11 +257,8 @@ public class M3UiSteps {
 
     private void topBarBrand() {
         open("/admin/categories");
-        wait.until(d -> d.findElements(By.cssSelector("#admin-nav")).size() > 0);
-        String text = driver.findElement(By.cssSelector("#admin-nav"))
-                .getText();
-        assertTrue(text.contains("QA Training App"), "top bar text: " + text);
-        assertTrue(text.contains("Admin"), "top bar text: " + text);
+        String text = visible(By.cssSelector("header.admin-topbar")).getText();
+        assertTrue(text.contains("QA Training App · Admin"), "top bar text: " + text);
         assertTrue(text.contains("Logout"), "top bar text: " + text);
     }
 
